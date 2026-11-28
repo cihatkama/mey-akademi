@@ -1,0 +1,6 @@
+@MeyAkademi.WebAPI_HostAddress = http://localhost:5139
+
+GET {{MeyAkademi.WebAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

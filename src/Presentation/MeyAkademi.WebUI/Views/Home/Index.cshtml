@@ -1,0 +1,172 @@
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <div class="eyebrow-badge">
+                    <span class="eyebrow-dot"></span>
+                    <span>2026-2027 Akademik Dönem Kayıtları Başladı</span>
+                </div>
+                <h1 class="display-title">
+                    Geleceğin Dünyasını <br />
+                    <span class="text-gradient">Yeni Nesil Eğitimle</span> İnşa Ediyoruz.
+                </h1>
+                <p class="lead-muted mb-4">
+                    MEY Akademi; yapay zeka destekli kişiselleştirilmiş öğrenme, proje tabanlı STEM laboratuvarları ve uluslararası akademik mentorluk modeliyle öğrencilerini küresel geleceğe hazırlar.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-5">
+                    <a asp-controller="Home" asp-action="Contact" class="btn-brand">
+                        <span>Kayıt Danışmanıyla Görüş</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a asp-controller="Home" asp-action="About" class="btn-glass">
+                        <i class="bi bi-play-circle"></i>
+                        <span>Akademiyi Keşfet</span>
+                    </a>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6 col-sm-4">
+                        <div class="metric-pill">
+                            <div class="metric-value">%98</div>
+                            <div class="small text-secondary mt-1">Akademik Başarı & Yerleşme</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-4">
+                        <div class="metric-pill">
+                            <div class="metric-value">45+</div>
+                            <div class="small text-secondary mt-1">Ar-Ge & İnovasyon Atölyesi</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <div class="metric-pill">
+                            <div class="metric-value">12:1</div>
+                            <div class="small text-secondary mt-1">Öğrenci / Mentor Oranı</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="hero-visual-panel">
+                    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge rounded-pill bg-primary bg-opacity-25 text-info px-3 py-2">
+                                <i class="bi bi-cpu me-1"></i> Akıllı Kampüs Ekosistemi
+                            </span>
+                        </div>
+                        <span class="small text-secondary">Canlı Müfredat</span>
+                    </div>
+
+                    <div class="d-flex flex-column gap-3">
+                        <div class="p-3 rounded-4" style="background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255,255,255,0.06);">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="icon-box mb-0"><i class="bi bi-code-slash"></i></div>
+                                <div>
+                                    <h6 class="mb-1 fw-bold text-white">Yazılım Mimarisi & Yapay Zeka</h6>
+                                    <p class="small text-secondary mb-0">Algoritmik düşünme, veri bilimi ve bulut bilişim</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-4" style="background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255,255,255,0.06);">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="icon-box cyan mb-0"><i class="bi bi-robot"></i></div>
+                                <div>
+                                    <h6 class="mb-1 fw-bold text-white">Robotik & Otonom Sistemler</h6>
+                                    <p class="small text-secondary mb-0">Uygulamalı mekatronik ve IoT prototipleme</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-4" style="background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255,255,255,0.06);">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="icon-box emerald mb-0"><i class="bi bi-globe-americas"></i></div>
+                                <div>
+                                    <h6 class="mb-1 fw-bold text-white">Küresel Dil & Diplomasi</h6>
+                                    <p class="small text-secondary mb-0">Çift dilli akademik müfredat ve uluslararası sertifika</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                        <span class="small text-secondary"><i class="bi bi-shield-check text-success me-1"></i> Uluslararası Akreditasyonlu Program</span>
+                        <a asp-controller="Home" asp-action="VisionMission" class="small text-info fw-semibold">Vizyonumuz <i class="bi bi-chevron-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Bento Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mx-auto mb-5" style="max-width: 680px;">
+            <div class="eyebrow-badge">
+                <i class="bi bi-grid-1x2"></i>
+                <span>Eğitim Modelimiz</span>
+            </div>
+            <h2 class="section-title mb-3">Neden <span class="text-gradient">MEY Akademi?</span></h2>
+            <p class="text-secondary">
+                Standart ezberci öğretim yerine, her öğrencinin potansiyelini veri odaklı analiz eden ve gerçek dünya projeleriyle destekleyen bütüncül bir yaklaşım sunuyoruz.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card">
+                    <div class="icon-box"><i class="bi bi-person-bounding-box"></i></div>
+                    <h4 class="fw-bold mb-2">Kişiselleştirilmiş Öğrenme</h4>
+                    <p class="text-secondary mb-0">
+                        Yapay zeka destekli analitik altyapımız ile her öğrencinin öğrenme hızına, ilgi alanına ve yetenek haritasına özel çalışma rotası oluşturuyoruz.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card">
+                    <div class="icon-box cyan"><i class="bi bi-lightbulb"></i></div>
+                    <h4 class="fw-bold mb-2">Proje Tabanlı Müfredat</h4>
+                    <p class="text-secondary mb-0">
+                        Teorik bilgiyi laboratuvar ortamında somut ürünlere dönüştürüyor; öğrencilerimizi ulusal ve uluslararası bilim olimpiyatlarına hazırlıyoruz.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card">
+                    <div class="icon-box emerald"><i class="bi bi-award"></i></div>
+                    <h4 class="fw-bold mb-2">Akademik & Sektörel Mentorluk</h4>
+                    <p class="text-secondary mb-0">
+                        Alanında uzman akademisyenler ve teknoloji liderleriyle birebir mentorluk seansları düzenleyerek erken yaşta kariyer vizyonu kazandırıyoruz.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Overview Banner -->
+<section class="py-5">
+    <div class="container">
+        <div class="glass-card p-4 p-lg-5" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(6, 182, 212, 0.12));">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <h3 class="fw-bold mb-2">Kampüsümüzü Yakından Tanımaya Hazır mısınız?</h3>
+                    <p class="text-secondary mb-0">
+                        Eğitim felsefemiz, bursluluk sınavlarımız ve yeni dönem kayıt takvimimiz hakkında detaylı bilgi almak için bizimle iletişime geçin.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a asp-controller="Home" asp-action="Contact" class="btn-brand">
+                        <span>Randevu Oluştur</span>
+                        <i class="bi bi-calendar2-check"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

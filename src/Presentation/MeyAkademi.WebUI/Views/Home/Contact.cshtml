@@ -1,0 +1,114 @@
+@{
+    ViewData["Title"] = "İletişim";
+}
+
+<section class="page-hero">
+    <div class="container">
+        <div class="eyebrow-badge">
+            <i class="bi bi-chat-dots"></i>
+            <span>Bize Ulaşın</span>
+        </div>
+        <h1 class="display-title">Akademik Danışmanlarımızla <br /><span class="text-gradient">İletişime Geçin</span></h1>
+        <p class="lead-muted mb-0">
+            Kayıt süreçleri, bursluluk sınavları, kampüs turları ve eğitim programlarımız hakkında tüm sorularınız için yanınızdayız.
+        </p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success border-0 rounded-4 p-4 mb-4 d-flex align-items-center gap-3" style="background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35) !important;">
+                <i class="bi bi-check-circle-fill fs-3"></i>
+                <div>@TempData["SuccessMessage"]</div>
+            </div>
+        }
+
+        <div class="row g-5">
+            <!-- İletişim Bilgileri -->
+            <div class="col-lg-5">
+                <div class="d-flex flex-column gap-4">
+                    <div class="glass-card p-4">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="icon-box mb-0"><i class="bi bi-geo-alt"></i></div>
+                            <div>
+                                <h5 class="fw-bold mb-1">Merkez Kampüs Adresi</h5>
+                                <p class="text-secondary small mb-0">
+                                    Teknopark Bulvarı No: 42, İnovasyon Kampüsü<br />
+                                    34906 İstanbul / Türkiye
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-4">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="icon-box cyan mb-0"><i class="bi bi-telephone-inbound"></i></div>
+                            <div>
+                                <h5 class="fw-bold mb-1">Telefon & Çağrı Merkezi</h5>
+                                <p class="text-secondary small mb-1">+90 (212) 555 01 99 (Santral)</p>
+                                <p class="text-secondary small mb-0">+90 (212) 555 01 98 (Öğrenci İşleri & Kayıt)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-4">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="icon-box emerald mb-0"><i class="bi bi-envelope-paper"></i></div>
+                            <div>
+                                <h5 class="fw-bold mb-1">E-Posta & Çalışma Saatleri</h5>
+                                <p class="text-secondary small mb-1">iletisim@meyakademi.edu.tr</p>
+                                <p class="text-secondary small mb-0">Pazartesi - Cumartesi: 08:30 - 18:30</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- İletişim Formu -->
+            <div class="col-lg-7">
+                <div class="glass-card p-4 p-lg-5">
+                    <h3 class="fw-bold mb-2">Bilgi & Ön Kayıt Formu</h3>
+                    <p class="text-secondary small mb-4">
+                        Formu doldurarak eğitim danışmanlarımızdan geri dönüş talep edebilir veya kampüs ziyareti planlayabilirsiniz.
+                    </p>
+
+                    <form asp-controller="Home" asp-action="Contact" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-secondary">Adınız Soyadınız</label>
+                                <input type="text" name="fullName" class="form-control modern-input" placeholder="Örn: Ahmet Yılmaz" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-secondary">E-Posta Adresiniz</label>
+                                <input type="email" name="email" class="form-control modern-input" placeholder="ornek@eposta.com" required />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold text-secondary">Konu / İlgilendiğiniz Program</label>
+                                <select name="subject" class="form-select modern-input" required>
+                                    <option value="Yeni Dönem Kayıt & Ücretler">Yeni Dönem Kayıt & Ücretler</option>
+                                    <option value="Bursluluk Sınavı Başvurusu">Bursluluk Sınavı Başvurusu</option>
+                                    <option value="Kampüs Tanıtım Randevusu">Kampüs Tanıtım Randevusu</option>
+                                    <option value="Yazılım & STEM Akademisi">Yazılım & STEM Akademisi</option>
+                                    <option value="Genel Bilgi Talebi">Genel Bilgi Talebi</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold text-secondary">Mesajınız</label>
+                                <textarea name="message" rows="4" class="form-control modern-input" placeholder="Sorularınızı veya talebinizi buraya yazabilirsiniz..." required></textarea>
+                            </div>
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn-brand w-100 justify-content-center py-3">
+                                    <span>Mesajı Gönder</span>
+                                    <i class="bi bi-send"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
