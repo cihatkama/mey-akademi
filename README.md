@@ -132,20 +132,31 @@ cd mey-akademi
 dotnet build MeyAkademi.sln
 ```
 
-### 2. Kurumsal Web Sitesini (`MeyAkademi.WebUI`) Çalıştırın
+### 2. Veritabanını Hazırlayın
+Proje EF Core + SQL Server kullanır. Varsayılan bağlantı cümlesi (`appsettings.json` → `ConnectionStrings:DefaultConnection`) SQL Server LocalDB'yi (`(localdb)\mssqllocaldb`, veritabanı `MeyAkademiDb`) hedefler; farklı bir SQL Server kullanıyorsanız bu değeri güncelleyin.
+
+`MeyAkademi.WebUI` **Development** ortamında açılışta bekleyen migration'ları otomatik uygular. Elle uygulamak veya yeni migration eklemek için:
+```bash
+dotnet tool install --global dotnet-ef
+dotnet ef database update --project src/Infrastructure/MeyAkademi.Persistence --startup-project src/Presentation/MeyAkademi.WebUI
+dotnet ef migrations add <MigrationAdi> --project src/Infrastructure/MeyAkademi.Persistence --startup-project src/Presentation/MeyAkademi.WebUI
+```
+
+### 3. Kurumsal Web Sitesini (`MeyAkademi.WebUI`) Çalıştırın
 ```bash
 dotnet run --project src/Presentation/MeyAkademi.WebUI/MeyAkademi.WebUI.csproj --launch-profile http
 ```
 * **Web Portalı Adresi:** `http://localhost:5124`
+* İletişim formundan gönderilen mesajlar `ContactMessages` tablosuna kaydedilir.
 
-### 3. Web API (`MeyAkademi.WebAPI`) Servisini Çalıştırın
+### 4. Web API (`MeyAkademi.WebAPI`) Servisini Çalıştırın
 ```bash
 dotnet run --project src/Presentation/MeyAkademi.WebAPI/MeyAkademi.WebAPI.csproj --launch-profile http
 ```
 * **Health Check Endpoint:** `http://localhost:5139/api/health`
 * **OpenAPI (JSON) Şeması:** `http://localhost:5139/openapi/v1.json`
 
-### 4. Testleri Çalıştırın
+### 5. Testleri Çalıştırın
 ```bash
 dotnet test MeyAkademi.sln
 ```
@@ -154,8 +165,9 @@ dotnet test MeyAkademi.sln
 
 ## 🗺️ Yol Haritası (Gelecek Geliştirmeler)
 
-- [ ] **Domain & Persistence:** `Student`, `Instructor`, `Course`, `Department`, `Enrollment` ve `ContactMessage` varlıklarının modellenmesi.
-- [ ] **EF Core Entegrasyonu:** `ApplicationDbContext`, Entity Configuration'ları, Generic Repository implementasyonu ve ilk Migration'ın oluşturulması.
+- [ ] **Domain & Persistence:** `Student`, `Instructor`, `Course`, `Department`, `Enrollment` varlıklarının modellenmesi.
+- [x] **EF Core Entegrasyonu:** `ApplicationDbContext`, Entity Configuration'ları, Generic Repository / Unit of Work implementasyonu ve ilk Migration'ın (`InitialCreate`) oluşturulması.
+- [x] **İletişim Formu Kaydı:** `ContactMessage` varlığı ve WebUI ön kayıt formundan gelen mesajların veritabanına kaydedilmesi.
 - [ ] **CQRS & MediatR / FluentValidation:** `Application` katmanında kullanım senaryolarının (Use Cases) ve doğrulama kurallarının yapılandırılması.
 - [ ] **Kimlik Doğrulama & Yetkilendirme:** Öğrenci, Eğitmen ve Yönetici rolleri için JWT / ASP.NET Core Identity altyapısı.
 

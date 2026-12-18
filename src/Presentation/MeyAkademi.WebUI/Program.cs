@@ -1,9 +1,24 @@
+using MeyAkademi.Application;
+using MeyAkademi.Persistence;
+using MeyAkademi.Persistence.Contexts;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Katman servis kayıtları (Clean Architecture Dependency Injection)
+builder.Services.AddApplicationServices();
+builder.Services.AddPersistenceServices(builder.Configuration);
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// Geliştirme ortamında bekleyen migration'lar uygulama açılışında otomatik uygulanır.
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.Migrate();
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

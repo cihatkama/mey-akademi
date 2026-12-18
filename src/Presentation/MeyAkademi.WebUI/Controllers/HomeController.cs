@@ -1,11 +1,22 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using MeyAkademi.Application.DTOs;
+using MeyAkademi.Application.Interfaces.Services;
 using MeyAkademi.WebUI.Models;
 
 namespace MeyAkademi.WebUI.Controllers;
 
 public class HomeController : Controller
 {
+    private readonly IContactMessageService _contactMessageService;
+    private readonly ILogger<HomeController> _logger;
+
+    public HomeController(IContactMessageService contactMessageService, ILogger<HomeController> logger)
+    {
+        _contactMessageService = contactMessageService;
+        _logger = logger;
+    }
+
     [HttpGet("/")]
     public IActionResult Index()
     {
@@ -36,10 +47,27 @@ public class HomeController : Controller
 
     [HttpPost("/iletisim")]
     [ValidateAntiForgeryToken]
-    public IActionResult Contact(string fullName, string email, string subject, string message)
+    public async Task<IActionResult> Contact(string? fullName, string? email, string? subject, string? message, CancellationToken cancellationToken)
     {
-        ViewData["ActivePage"] = "Contact";
-        TempData["SuccessMessage"] = $"Sayın {fullName}, mesajınız başarıyla alındı. Eğitim danışmanlarımız en kısa sürede sizinle iletişime geçecektir.";
+        try
+        {
+            var result = await _contactMessageService.CreateAsync(
+                new CreateContactMessageRequest(fullName, email, subject, message), cancellationToken);
+
+            if (!result.IsSuccess)
+            {
+                TempData["ErrorMessage"] = string.Join(" ", result.Errors.Prepend(result.Message));
+                return RedirectToAction(nameof(Contact));
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "İletişim formu mesajı kaydedilemedi.");
+            TempData["ErrorMessage"] = "Mesajınız şu anda iletilemedi. Lütfen daha sonra tekrar deneyiniz veya bizi telefonla arayınız.";
+            return RedirectToAction(nameof(Contact));
+        }
+
+        TempData["SuccessMessage"] = $"Sayın {fullName?.Trim()}, mesajınız başarıyla alındı. Eğitim danışmanlarımız en kısa sürede sizinle iletişime geçecektir.";
         return RedirectToAction(nameof(Contact));
     }
 
