@@ -150,11 +150,29 @@ dotnet run --project src/Presentation/MeyAkademi.WebUI/MeyAkademi.WebUI.csproj -
 * İletişim formundan gönderilen mesajlar `ContactMessages` tablosuna kaydedilir.
 
 ### 4. Web API (`MeyAkademi.WebAPI`) Servisini Çalıştırın
+WebAPI migration'ları otomatik uygulamaz; WebUI'yi henüz çalıştırmadıysanız önce veritabanını güncelleyin:
+```bash
+dotnet ef database update --project src/Infrastructure/MeyAkademi.Persistence --startup-project src/Presentation/MeyAkademi.WebAPI
+```
+Ardından API'yi başlatın:
 ```bash
 dotnet run --project src/Presentation/MeyAkademi.WebAPI/MeyAkademi.WebAPI.csproj --launch-profile http
 ```
 * **Health Check Endpoint:** `http://localhost:5139/api/health`
 * **OpenAPI (JSON) Şeması:** `http://localhost:5139/openapi/v1.json`
+
+#### CRUD Uç Noktaları
+`departments`, `instructors`, `students`, `courses` ve `enrollments` kaynaklarının her biri aynı kalıbı izler:
+
+| Metot | Yol | Açıklama |
+|-------|-----|----------|
+| `GET` | `/api/{kaynak}` | Tüm kayıtları listeler (`/api/enrollments?studentId=&courseId=` ile filtrelenebilir) |
+| `GET` | `/api/{kaynak}/{id}` | Tek kaydı getirir |
+| `POST` | `/api/{kaynak}` | Yeni kayıt oluşturur (`201 Created`) |
+| `PUT` | `/api/{kaynak}/{id}` | Kaydı günceller |
+| `DELETE` | `/api/{kaynak}/{id}` | Kaydı yumuşak siler (`IsDeleted = true`) |
+
+Tüm yanıtlar `Result<T>` sarmalayıcısıyla döner; doğrulama hataları `400`, bulunamayan kayıtlar `404`, iş kuralı çakışmaları (mükerrer kod/e-posta, dolu kontenjan, bağlı kayıtları olan bir varlığı silme vb.) `409` durum kodunu kullanır. Örnek istekler için `MeyAkademi.WebAPI.http` dosyasına bakın.
 
 ### 5. Testleri Çalıştırın
 ```bash
@@ -165,7 +183,7 @@ dotnet test MeyAkademi.sln
 
 ## 🗺️ Yol Haritası (Gelecek Geliştirmeler)
 
-- [ ] **Domain & Persistence:** `Student`, `Instructor`, `Course`, `Department`, `Enrollment` varlıklarının modellenmesi.
+- [x] **Domain & Persistence:** `Student`, `Instructor`, `Course`, `Department`, `Enrollment` varlıklarının modellenmesi ve Web API üzerinden CRUD uç noktaları (`AddAcademicEntities` migration'ı).
 - [x] **EF Core Entegrasyonu:** `ApplicationDbContext`, Entity Configuration'ları, Generic Repository / Unit of Work implementasyonu ve ilk Migration'ın (`InitialCreate`) oluşturulması.
 - [x] **İletişim Formu Kaydı:** `ContactMessage` varlığı ve WebUI ön kayıt formundan gelen mesajların veritabanına kaydedilmesi.
 - [ ] **CQRS & MediatR / FluentValidation:** `Application` katmanında kullanım senaryolarının (Use Cases) ve doğrulama kurallarının yapılandırılması.

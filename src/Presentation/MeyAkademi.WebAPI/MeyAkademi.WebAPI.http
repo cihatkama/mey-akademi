@@ -1,6 +1,51 @@
-@MeyAkademi.WebAPI_HostAddress = http://localhost:5139
+@host = http://localhost:5139
 
-GET {{MeyAkademi.WebAPI_HostAddress}}/weatherforecast/
+GET {{host}}/api/health
 Accept: application/json
+
+###
+
+POST {{host}}/api/departments
+Content-Type: application/json
+
+{
+  "code": "BLM",
+  "name": "Bilgisayar Mühendisliği",
+  "description": "Yazılım ve donanım odaklı mühendislik programı"
+}
+
+###
+
+GET {{host}}/api/departments
+
+###
+
+POST {{host}}/api/students
+Content-Type: application/json
+
+{
+  "studentNumber": "2026001",
+  "firstName": "Ayşe",
+  "lastName": "Yılmaz",
+  "email": "ayse.yilmaz@example.com"
+}
+
+###
+
+GET {{host}}/api/courses
+
+###
+
+POST {{host}}/api/enrollments
+Content-Type: application/json
+
+{
+  "studentId": "00000000-0000-0000-0000-000000000000",
+  "courseId": "00000000-0000-0000-0000-000000000000"
+}
+
+###
+
+GET {{host}}/api/enrollments?studentId=00000000-0000-0000-0000-000000000000
 
 ###
