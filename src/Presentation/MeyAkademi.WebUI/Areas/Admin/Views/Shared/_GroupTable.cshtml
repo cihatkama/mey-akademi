@@ -1,0 +1,22 @@
+@model IReadOnlyList<GroupAverageDto>
+@if (Model.Count == 0)
+{
+    <p class="text-muted mb-0">Veri yok.</p>
+}
+else
+{
+    <table class="table table-admin">
+        <thead><tr><th>@ViewData["GroupTitle"]</th><th class="text-end">Öğrenci</th><th class="text-end">Ort. net</th><th class="text-end">Ort. puan</th></tr></thead>
+        <tbody>
+        @foreach (var g in Model)
+        {
+            <tr>
+                <td>@g.Group</td>
+                <td class="text-end">@g.StudentCount</td>
+                <td class="text-end">@DisplayHelpers.Number(g.AverageNet)</td>
+                <td class="text-end"><span class="score-pill @DisplayHelpers.ScoreClass(g.AverageScore)">@DisplayHelpers.Number(g.AverageScore)</span></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

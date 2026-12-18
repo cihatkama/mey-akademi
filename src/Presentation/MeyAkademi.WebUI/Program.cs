@@ -1,6 +1,9 @@
 using MeyAkademi.Application;
 using MeyAkademi.Persistence;
 using MeyAkademi.Persistence.Contexts;
+using MeyAkademi.Persistence.Identity;
+using MeyAkademi.WebUI.Infrastructure;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +11,29 @@ var builder = WebApplication.CreateBuilder(args);
 // Katman servis kayıtları (Clean Architecture Dependency Injection)
 builder.Services.AddApplicationServices();
 builder.Services.AddPersistenceServices(builder.Configuration);
+
+// Yönetim paneli için kimlik doğrulama: Yönetici ve Öğretmen rolleri.
+builder.Services
+    .AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 8;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10);
+    })
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddDefaultTokenProviders()
+    .AddErrorDescriber<TurkishIdentityErrorDescriber>();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/admin/giris";
+    options.LogoutPath = "/admin/cikis";
+    options.AccessDeniedPath = "/admin/yetkisiz";
+    options.Cookie.Name = "MeyAkademi.Admin";
+    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+    options.SlidingExpiration = true;
+});
 
 builder.Services.AddControllersWithViews();
 
@@ -20,6 +46,9 @@ if (app.Environment.IsDevelopment())
     scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.Migrate();
 }
 
+// Rolleri ve (yapılandırılmışsa) ilk yönetici hesabını oluştur.
+await IdentitySeeder.SeedAsync(app.Services, app.Configuration);
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
@@ -31,6 +60,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

@@ -1,0 +1,51 @@
+@model ExamFormViewModel
+@{
+    var isNew = Model.Id is null;
+    ViewData["Title"] = isNew ? "Yeni deneme" : "Denemeyi düzenle";
+    ViewData["Section"] = "Exams";
+}
+<div class="admin-card" style="max-width: 640px;">
+    <form method="post" asp-antiforgery="true" action="@(isNew ? "/admin/denemeler/yeni" : $"/admin/denemeler/{Model.Id}/duzenle")">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" placeholder="Ör. Ocak Türkiye Geneli TYT-3" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label asp-for="Type" class="form-label"></label>
+                @if (Model.HasResults)
+                {
+                    <input type="hidden" asp-for="Type" />
+                    <input class="form-control" value="@DisplayHelpers.Type(Model.Type!.Value)" disabled />
+                    <div class="form-text">Sonuç girildiği için tür değiştirilemez.</div>
+                }
+                else
+                {
+                    <select asp-for="Type" class="form-select">
+                        <option value="@ExamType.Tyt">TYT (120 soru)</option>
+                        <option value="@ExamType.Ayt">AYT (160 soru)</option>
+                    </select>
+                }
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ExamDate" class="form-label"></label>
+                <input asp-for="ExamDate" type="date" class="form-control" />
+                <span asp-validation-for="ExamDate" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Publisher" class="form-label"></label>
+                <input asp-for="Publisher" class="form-control" />
+            </div>
+        </div>
+        <div class="alert alert-light small">
+            <strong>TYT:</strong> Türkçe 40, Sosyal Bilimler 20, Temel Matematik 40, Fen Bilimleri 20 soru.<br />
+            <strong>AYT:</strong> Edebiyat-Sosyal 1, Sosyal Bilimler 2, Matematik ve Fen Bilimleri, her biri 40 soru.
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">@(isNew ? "Kaydet ve sonuç girişine geç" : "Kaydet")</button>
+            <a class="btn btn-light" href="/admin/denemeler">Vazgeç</a>
+        </div>
+    </form>
+</div>

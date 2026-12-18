@@ -16,7 +16,8 @@ public static class EntityMappings
         new(i.Id, i.FirstName, i.LastName, i.Email, i.PhoneNumber, i.Title, i.HireDate, i.DepartmentId, i.CreatedAtUtc, i.UpdatedAtUtc);
 
     public static StudentDto ToDto(this Student s) =>
-        new(s.Id, s.StudentNumber, s.FirstName, s.LastName, s.Email, s.PhoneNumber, s.DateOfBirth, s.EnrollmentDate, s.Status, s.CreatedAtUtc, s.UpdatedAtUtc);
+        new(s.Id, s.StudentNumber, s.FirstName, s.LastName, s.Email, s.PhoneNumber, s.DateOfBirth, s.EnrollmentDate, s.Status, s.CreatedAtUtc, s.UpdatedAtUtc,
+            s.GradeLevel, s.Section, s.Field, s.ParentName, s.ParentPhone);
 
     public static CourseDto ToDto(this Course c) =>
         new(c.Id, c.Code, c.Title, c.Description, c.Credits, c.Capacity, c.DepartmentId, c.InstructorId, c.CreatedAtUtc, c.UpdatedAtUtc);
