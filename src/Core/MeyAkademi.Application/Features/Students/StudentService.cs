@@ -65,6 +65,9 @@ public sealed class StudentService(IUnitOfWork unitOfWork, TimeProvider timeProv
         if (await unitOfWork.Repository<Enrollment>().AnyAsync(e => e.StudentId == id && e.Status == EnrollmentStatus.Active, cancellationToken))
             return Result.Conflict("Öğrencinin aktif ders kayıtları var; önce bu kayıtları sonlandırın.");
 
+        if (await unitOfWork.Repository<ExamResult>().AnyAsync(r => r.StudentId == id, cancellationToken))
+            return Result.Conflict("Öğrencinin deneme sınavı sonuçları var; öğrenciyi silmek yerine durumunu değiştirin.");
+
         _students.Remove(student);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success("Öğrenci silindi.");
@@ -79,6 +82,9 @@ public sealed class StudentService(IUnitOfWork unitOfWork, TimeProvider timeProv
         if (request.DateOfBirth is { } dob && dob >= today)
             return Result<StudentDto>.Failure("Doğum tarihi bugünden önce olmalıdır.");
 
+        if (request.Field is { } field && !Enum.IsDefined(field))
+            return Result<StudentDto>.Failure("Geçersiz alan.");
+
         if (await _students.AnyAsync(s => s.StudentNumber == number && s.Id != student.Id, cancellationToken))
             return Result<StudentDto>.Conflict($"'{number}' numaralı bir öğrenci zaten mevcut.");
 
@@ -91,6 +97,11 @@ public sealed class StudentService(IUnitOfWork unitOfWork, TimeProvider timeProv
         student.Email = email;
         student.PhoneNumber = Normalize.Optional(request.PhoneNumber);
         student.DateOfBirth = request.DateOfBirth;
+        student.GradeLevel = request.GradeLevel;
+        student.Section = Normalize.Optional(request.Section)?.ToUpperInvariant();
+        student.Field = request.Field;
+        student.ParentName = Normalize.Optional(request.ParentName);
+        student.ParentPhone = Normalize.Optional(request.ParentPhone);
         student.EnrollmentDate = request.EnrollmentDate ?? (student.EnrollmentDate == default ? today : student.EnrollmentDate);
         return null;
     }

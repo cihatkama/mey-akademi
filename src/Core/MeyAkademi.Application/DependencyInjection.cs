@@ -1,4 +1,6 @@
+using MeyAkademi.Application.Features.Analytics;
 using MeyAkademi.Application.Features.ContactMessages;
+using MeyAkademi.Application.Features.Exams;
 using MeyAkademi.Application.Features.Courses;
 using MeyAkademi.Application.Features.Departments;
 using MeyAkademi.Application.Features.Enrollments;
@@ -22,6 +24,8 @@ public static class DependencyInjection
         services.AddScoped<IStudentService, StudentService>();
         services.AddScoped<ICourseService, CourseService>();
         services.AddScoped<IEnrollmentService, EnrollmentService>();
+        services.AddScoped<IMockExamService, MockExamService>();
+        services.AddScoped<IAnalyticsService, AnalyticsService>();
 
         // CQRS (MediatR), FluentValidation vb. kayıtlar yol haritasındaki sonraki adımda buraya eklenecek.
         return services;

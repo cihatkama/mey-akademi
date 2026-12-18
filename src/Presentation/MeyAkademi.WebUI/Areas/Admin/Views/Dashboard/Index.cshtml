@@ -1,0 +1,123 @@
+@model DashboardDto
+@{
+    ViewData["Title"] = "Genel Bakış";
+    ViewData["Section"] = "Dashboard";
+}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="stat-tile">
+            <div class="label">Aktif öğrenci</div>
+            <div class="value">@Model.ActiveStudentCount</div>
+            <a class="hint" href="/admin/ogrenciler">Öğrencileri gör</a>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-tile">
+            <div class="label">Deneme sayısı</div>
+            <div class="value">@Model.ExamCount</div>
+            <div class="hint">@Model.ResultCount sonuç girildi</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-tile">
+            <div class="label">Son TYT ortalaması</div>
+            <div class="value">@DisplayHelpers.Number(Model.LastTytAverageScore)</div>
+            <div class="hint">100 üzerinden</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-tile">
+            <div class="label">Son AYT ortalaması</div>
+            <div class="value">@DisplayHelpers.Number(Model.LastAytAverageScore)</div>
+            <div class="hint">100 üzerinden, alana göre</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="admin-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0">Son denemeler</h2>
+                <a href="/admin/denemeler/yeni" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Yeni deneme</a>
+            </div>
+            @if (Model.RecentExams.Count == 0)
+            {
+                <p class="text-muted mb-0">Henüz deneme eklenmedi. İlk denemeyi ekleyip sonuçları girdiğinizde analizler burada görünür.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-admin table-hover">
+                        <thead><tr><th>Deneme</th><th>Tür</th><th>Tarih</th><th class="text-end">Katılım</th><th class="text-end">Ortalama</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var e in Model.RecentExams)
+                        {
+                            <tr>
+                                <td>@e.Name</td>
+                                <td><span class="badge @(e.Type == ExamType.Tyt ? "text-bg-info" : "text-bg-warning")">@DisplayHelpers.Type(e.Type)</span></td>
+                                <td>@DisplayHelpers.Date(e.ExamDate)</td>
+                                <td class="text-end">@e.ResultCount</td>
+                                <td class="text-end"><span class="score-pill @DisplayHelpers.ScoreClass(e.AverageScore)">@DisplayHelpers.Number(e.AverageScore)</span></td>
+                                <td class="text-end"><a href="/admin/denemeler/@e.Id/analiz" class="btn btn-sm btn-outline-primary">Analiz</a></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="admin-card mb-4">
+            <h2>Şube ortalamaları</h2>
+            @if (Model.Sections.Count == 0)
+            {
+                <p class="text-muted mb-0">Sonuç girildiğinde şube ortalamaları burada görünür.</p>
+            }
+            else
+            {
+                <table class="table table-admin">
+                    <thead><tr><th>Şube</th><th class="text-end">Öğrenci</th><th class="text-end">Ort. net</th><th class="text-end">Ort. puan</th></tr></thead>
+                    <tbody>
+                    @foreach (var s in Model.Sections)
+                    {
+                        <tr>
+                            <td><a href="/admin/ogrenciler?sinif=@Uri.EscapeDataString(s.Group)">@s.Group</a></td>
+                            <td class="text-end">@s.StudentCount</td>
+                            <td class="text-end">@DisplayHelpers.Number(s.AverageNet)</td>
+                            <td class="text-end">@DisplayHelpers.Number(s.AverageScore)</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+        <div class="admin-card">
+            <h2><i class="bi bi-exclamation-circle text-danger me-1"></i>Takip edilmesi gerekenler</h2>
+            <p class="text-muted small">Son iki denemesinde puanı düşen öğrenciler.</p>
+            @if (Model.NeedsAttention.Count == 0)
+            {
+                <p class="text-muted mb-0">Puanı düşen öğrenci yok.</p>
+            }
+            else
+            {
+                <table class="table table-admin">
+                    <thead><tr><th>Öğrenci</th><th>Tür</th><th class="text-end">Önceki</th><th class="text-end">Son</th><th class="text-end">Değişim</th></tr></thead>
+                    <tbody>
+                    @foreach (var a in Model.NeedsAttention)
+                    {
+                        <tr>
+                            <td><a href="/admin/ogrenciler/@a.StudentId">@a.StudentName</a> <span class="text-muted small">@a.ClassName</span></td>
+                            <td>@DisplayHelpers.Type(a.Type)</td>
+                            <td class="text-end">@DisplayHelpers.Number(a.PreviousScore)</td>
+                            <td class="text-end">@DisplayHelpers.Number(a.LastScore)</td>
+                            <td class="text-end @DisplayHelpers.TrendClass(a.Change)">@DisplayHelpers.Trend(a.Change)</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

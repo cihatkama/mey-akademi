@@ -16,7 +16,12 @@ public class StudentConfiguration : BaseEntityConfiguration<Student>
         builder.Property(s => s.Email).HasMaxLength(256).IsRequired();
         builder.Property(s => s.PhoneNumber).HasMaxLength(30);
         builder.Property(s => s.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
+        builder.Property(s => s.Section).HasMaxLength(10);
+        builder.Property(s => s.Field).HasConversion<string>().HasMaxLength(20);
+        builder.Property(s => s.ParentName).HasMaxLength(200);
+        builder.Property(s => s.ParentPhone).HasMaxLength(30);
         builder.Ignore(s => s.FullName);
+        builder.Ignore(s => s.ClassName);
 
         builder.HasIndex(s => s.StudentNumber).IsUnique().HasFilter(NotDeletedFilter);
         builder.HasIndex(s => s.Email).IsUnique().HasFilter(NotDeletedFilter);

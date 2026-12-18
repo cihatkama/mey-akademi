@@ -1,0 +1,111 @@
+@model StudentReportDto
+@{
+    var s = Model.Student;
+    ViewData["Title"] = s.FullName;
+    ViewData["Section"] = "Students";
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    string Js(decimal? v) => v is null ? "null" : v.Value.ToString(inv);
+}
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="admin-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h2 class="mb-1">@s.FullName</h2>
+                    <div class="text-muted small">@s.StudentNumber · @(s.ClassName ?? "Şube yok") · @DisplayHelpers.Field(s.Field)</div>
+                </div>
+                <a href="/admin/ogrenciler/@s.Id/duzenle" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+            </div>
+            <hr />
+            <dl class="row small mb-0">
+                <dt class="col-5">Durum</dt><dd class="col-7">@DisplayHelpers.Status(s.Status)</dd>
+                <dt class="col-5">E-posta</dt><dd class="col-7 text-break">@s.Email</dd>
+                <dt class="col-5">Telefon</dt><dd class="col-7">@(s.PhoneNumber ?? "-")</dd>
+                <dt class="col-5">Doğum tarihi</dt><dd class="col-7">@(s.DateOfBirth is { } d ? DisplayHelpers.Date(d) : "-")</dd>
+                <dt class="col-5">Veli</dt><dd class="col-7">@(s.ParentName ?? "-")</dd>
+                <dt class="col-5">Veli telefonu</dt><dd class="col-7">@(s.ParentPhone ?? "-")</dd>
+                <dt class="col-5">Kayıt tarihi</dt><dd class="col-7">@DisplayHelpers.Date(s.EnrollmentDate)</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3"><div class="stat-tile"><div class="label">Deneme</div><div class="value">@Model.History.Count</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-tile"><div class="label">TYT ort.</div><div class="value">@DisplayHelpers.Number(Model.TytAverageScore)</div><div class="hint @DisplayHelpers.TrendClass(Model.TytTrend)">Son değişim: @DisplayHelpers.Trend(Model.TytTrend)</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-tile"><div class="label">AYT ort.</div><div class="value">@DisplayHelpers.Number(Model.AytAverageScore)</div><div class="hint @DisplayHelpers.TrendClass(Model.AytTrend)">Son değişim: @DisplayHelpers.Trend(Model.AytTrend)</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-tile"><div class="label">Geliştirilecek</div><div class="hint mt-1">@(Model.WeakestSubjects.Count == 0 ? "-" : string.Join(", ", Model.WeakestSubjects.Select(w => $"{DisplayHelpers.Type(YksScoring.TypeOf(w.Subject))} {w.SubjectName} (%{DisplayHelpers.Number(w.SuccessRate)})")))</div></div></div>
+        </div>
+        <div class="admin-card">
+            <h2>Puan gelişimi</h2>
+            @if (Model.History.Count == 0)
+            {
+                <p class="text-muted mb-0">Bu öğrencinin henüz deneme sonucu yok.</p>
+            }
+            else
+            {
+                <canvas id="progressChart" height="110"></canvas>
+            }
+        </div>
+    </div>
+</div>
+
+@if (Model.History.Count > 0)
+{
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="admin-card h-100">
+                <h2>TYT test ortalamaları</h2>
+                <partial name="_SubjectBars" model="Model.TytSubjects" />
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="admin-card h-100">
+                <h2>AYT test ortalamaları <span class="text-muted small fw-normal">(@DisplayHelpers.Field(s.Field) alanı)</span></h2>
+                <partial name="_SubjectBars" model="Model.AytSubjects" />
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <h2>Deneme geçmişi</h2>
+        <div class="table-responsive">
+            <table class="table table-admin table-hover table-sm">
+                <thead><tr><th>Tarih</th><th>Deneme</th><th>Tür</th><th>Netler</th><th class="text-end">Toplam net</th><th class="text-end">Puan</th><th class="text-end">Deneme ort.</th><th class="text-end">Sıra</th></tr></thead>
+                <tbody>
+                @foreach (var h in Model.History.Reverse())
+                {
+                    <tr>
+                        <td class="text-nowrap">@DisplayHelpers.Date(h.ExamDate)</td>
+                        <td><a href="/admin/denemeler/@h.MockExamId/analiz">@h.ExamName</a></td>
+                        <td>@DisplayHelpers.Type(h.Type)</td>
+                        <td class="small">@string.Join(" · ", h.Subjects.Select(x => $"{x.SubjectName}: {DisplayHelpers.Number(x.Net)}"))</td>
+                        <td class="text-end fw-semibold">@DisplayHelpers.Number(h.TotalNet)</td>
+                        <td class="text-end"><span class="score-pill @DisplayHelpers.ScoreClass(h.Score)">@DisplayHelpers.Number(h.Score)</span></td>
+                        <td class="text-end">@DisplayHelpers.Number(h.ExamAverageScore)</td>
+                        <td class="text-end">@h.Rank / @h.ParticipantCount</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
+        <script>
+            const labels = [@Html.Raw(string.Join(",", Model.History.Select(h => System.Text.Json.JsonSerializer.Serialize(h.ExamDate.ToString("dd.MM.yyyy") + " " + h.ExamName))))];
+            new Chart(document.getElementById('progressChart'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: 'TYT puanı', data: [@Html.Raw(string.Join(",", Model.History.Select(h => h.Type == ExamType.Tyt ? Js(h.Score) : "null")))], borderColor: '#06b6d4', backgroundColor: '#06b6d4', spanGaps: true, tension: .25 },
+                        { label: 'AYT puanı', data: [@Html.Raw(string.Join(",", Model.History.Select(h => h.Type == ExamType.Ayt ? Js(h.Score) : "null")))], borderColor: '#f59e0b', backgroundColor: '#f59e0b', spanGaps: true, tension: .25 },
+                        { label: 'Deneme ortalaması', data: [@Html.Raw(string.Join(",", Model.History.Select(h => Js(h.ExamAverageScore))))], borderColor: '#9ca3af', borderDash: [6, 4], pointRadius: 2, spanGaps: true }
+                    ]
+                },
+                options: { scales: { y: { min: 0, max: 100 } }, interaction: { mode: 'index', intersect: false } }
+            });
+        </script>
+    }
+}

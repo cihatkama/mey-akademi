@@ -120,6 +120,37 @@ mey-akademi/
 
 ---
 
+## 🛡️ Yönetim Paneli (`/admin`)
+
+Lise son sınıf öğrencilerinin **TYT-AYT formatındaki deneme sınavlarını** takip etmek için, ASP.NET Core Identity ile korunan yönetim paneli. İki rol vardır: **Yönetici** (her şey + kullanıcı yönetimi) ve **Öğretmen** (öğrenciler, sonuç girişi, analizler).
+
+| Ekran | Rota | Açıklama |
+| :--- | :--- | :--- |
+| **Giriş** | `/admin/giris` | Yönetici / öğretmen girişi. 5 hatalı denemede hesap 10 dakika kilitlenir. |
+| **Genel Bakış** | `/admin` | Aktif öğrenci ve deneme sayıları, son TYT/AYT ortalamaları, şube ortalamaları, puanı düşen öğrenciler. |
+| **Öğrenciler** | `/admin/ogrenciler` | Arama, şube/alan filtresi; öğrenci no, sınıf-şube, alan (SAY/EA/SÖZ/DİL), veli bilgileri. |
+| **Öğrenci karnesi** | `/admin/ogrenciler/{id}` | Puan gelişimi grafiği, TYT/AYT test ortalamaları, geliştirilecek testler, deneme geçmişi ve sıralar. |
+| **Denemeler** | `/admin/denemeler` | TYT ya da AYT denemesi tanımlama. |
+| **Sonuç girişi** | `/admin/denemeler/{id}/sonuclar` | Şube bazında tek ekranda her öğrenci için test başına doğru/yanlış girişi; net ve puan anında hesaplanır. |
+| **Deneme analizi** | `/admin/denemeler/{id}/analiz` | Ortalama/en yüksek/en düşük puan, test bazında ortalama netler, puan dağılımı, şube ve alan karşılaştırması, sıralama. |
+| **Kullanıcılar** | `/admin/kullanicilar` | Yalnızca yönetici: öğretmen/yönetici hesabı ekleme, erişimi kapatma. |
+
+**Değerlendirme kuralları** (`MeyAkademi.Domain/Scoring/YksScoring.cs`):
+
+* **TYT:** Türkçe 40, Sosyal Bilimler 20, Temel Matematik 40, Fen Bilimleri 20 soru (toplam 120).
+* **AYT:** Edebiyat-Sosyal Bilimler 1, Sosyal Bilimler 2, Matematik, Fen Bilimleri; her biri 40 soru.
+* **Net** = Doğru − Yanlış / 4 (4 yanlış 1 doğruyu götürür).
+* **Puan (0-100)** = puan türüne dahil testlerin toplam neti / soru sayısı × 100 (negatif net 0 sayılır).
+  * TYT: dört testin tamamı.
+  * AYT, öğrencinin alanına göre: **SAY** = Matematik + Fen, **EA** = Matematik + Edebiyat-Sosyal 1, **SÖZ** = Edebiyat-Sosyal 1 + Sosyal 2. **DİL** alanı (YDT ayrı sınav) ve alanı seçilmemiş öğrenciler için AYT puanı hesaplanmaz.
+* Yalnızca doğru/yanlış sayıları saklanır; net ve puan her zaman öğrencinin güncel alanına göre hesaplanır.
+
+**İlk giriş:** Development ortamında `appsettings.Development.json` içindeki `AdminSeed` hesabı (`admin@meyakademi.local` / `MeyAdmin!2026`) hiç yönetici yoksa otomatik oluşturulur. Canlı ortamda `AdminSeed:Email` ve `AdminSeed:Password` ayarlarını (ör. ortam değişkeni `AdminSeed__Password`) verin ve ilk girişten sonra şifreyi değiştirin.
+
+Aynı veriler Web API'de de vardır: `api/mock-exams` (CRUD), `api/mock-exams/{id}/results` (GET/PUT), `api/mock-exams/{id}/analysis`, `api/students/{id}/report`.
+
+---
+
 ## 🚀 Kurulum ve Çalıştırma
 
 ### Gereksinimler
@@ -187,7 +218,8 @@ dotnet test MeyAkademi.sln
 - [x] **EF Core Entegrasyonu:** `ApplicationDbContext`, Entity Configuration'ları, Generic Repository / Unit of Work implementasyonu ve ilk Migration'ın (`InitialCreate`) oluşturulması.
 - [x] **İletişim Formu Kaydı:** `ContactMessage` varlığı ve WebUI ön kayıt formundan gelen mesajların veritabanına kaydedilmesi.
 - [ ] **CQRS & MediatR / FluentValidation:** `Application` katmanında kullanım senaryolarının (Use Cases) ve doğrulama kurallarının yapılandırılması.
-- [ ] **Kimlik Doğrulama & Yetkilendirme:** Öğrenci, Eğitmen ve Yönetici rolleri için JWT / ASP.NET Core Identity altyapısı.
+- [x] **Yönetim Paneli:** ASP.NET Core Identity ile Yönetici/Öğretmen girişi, öğrenci bilgileri, TYT-AYT deneme sonuç girişi ve analizler (`AddMockExamsAndAdminIdentity` migration'ı).
+- [ ] **Web API Kimlik Doğrulaması:** API uç noktaları için JWT tabanlı yetkilendirme.
 
 ---
 

@@ -14,7 +14,16 @@ public sealed record StudentDto(
     DateOnly EnrollmentDate,
     StudentStatus Status,
     DateTime CreatedAtUtc,
-    DateTime? UpdatedAtUtc);
+    DateTime? UpdatedAtUtc,
+    int? GradeLevel = null,
+    string? Section = null,
+    FieldOfStudy? Field = null,
+    string? ParentName = null,
+    string? ParentPhone = null)
+{
+    public string FullName => $"{FirstName} {LastName}";
+    public string? ClassName => GradeLevel is null ? Section : Section is null ? GradeLevel.ToString() : $"{GradeLevel}-{Section}";
+}
 
 public class CreateStudentRequest
 {
@@ -37,6 +46,24 @@ public class CreateStudentRequest
 
     /// <summary>Boş bırakılırsa bugünün tarihi kullanılır.</summary>
     public DateOnly? EnrollmentDate { get; init; }
+
+    /// <summary>Sınıf seviyesi (9-12).</summary>
+    [Range(9, 12)]
+    public int? GradeLevel { get; init; }
+
+    /// <summary>Şube (ör. A).</summary>
+    [StringLength(10)]
+    public string? Section { get; init; }
+
+    /// <summary>YKS alanı.</summary>
+    [EnumDataType(typeof(FieldOfStudy))]
+    public FieldOfStudy? Field { get; init; }
+
+    [StringLength(200)]
+    public string? ParentName { get; init; }
+
+    [Phone, StringLength(30)]
+    public string? ParentPhone { get; init; }
 }
 
 public sealed class UpdateStudentRequest : CreateStudentRequest

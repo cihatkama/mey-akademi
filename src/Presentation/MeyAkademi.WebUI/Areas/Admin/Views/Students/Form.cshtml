@@ -1,0 +1,120 @@
+@model StudentFormViewModel
+@{
+    var isNew = Model.Id is null;
+    ViewData["Title"] = isNew ? "Yeni öğrenci" : $"{Model.FirstName} {Model.LastName}";
+    ViewData["Section"] = "Students";
+    var action = isNew ? "/admin/ogrenciler/yeni" : $"/admin/ogrenciler/{Model.Id}/duzenle";
+}
+<div class="admin-card" style="max-width: 900px;">
+    <form method="post" asp-antiforgery="true" action="@action">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+        <h2>Kimlik bilgileri</h2>
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <label asp-for="StudentNumber" class="form-label"></label>
+                <input asp-for="StudentNumber" class="form-control" />
+                <span asp-validation-for="StudentNumber" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="FirstName" class="form-label"></label>
+                <input asp-for="FirstName" class="form-control" />
+                <span asp-validation-for="FirstName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-5">
+                <label asp-for="LastName" class="form-label"></label>
+                <input asp-for="LastName" class="form-control" />
+                <span asp-validation-for="LastName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="DateOfBirth" class="form-label"></label>
+                <input asp-for="DateOfBirth" type="date" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="EnrollmentDate" class="form-label"></label>
+                <input asp-for="EnrollmentDate" type="date" class="form-control" />
+                <div class="form-text">Boş bırakılırsa bugün.</div>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" class="form-select">
+                    @foreach (var st in Enum.GetValues<StudentStatus>())
+                    {
+                        <option value="@st" selected="@(st == Model.Status)">@DisplayHelpers.Status(st)</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <h2>Sınıf ve alan</h2>
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <label asp-for="GradeLevel" class="form-label"></label>
+                <select asp-for="GradeLevel" class="form-select">
+                    <option value="">-</option>
+                    @for (var g = 9; g <= 12; g++)
+                    {
+                        <option value="@g" selected="@(g == Model.GradeLevel)">@g. sınıf</option>
+                    }
+                </select>
+                <span asp-validation-for="GradeLevel" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Section" class="form-label"></label>
+                <input asp-for="Section" class="form-control" placeholder="A" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Field" class="form-label"></label>
+                <select asp-for="Field" class="form-select">
+                    <option value="">Seçilmedi</option>
+                    <option value="@FieldOfStudy.Sayisal" selected="@(Model.Field == FieldOfStudy.Sayisal)">Sayısal (SAY): AYT Matematik + Fen</option>
+                    <option value="@FieldOfStudy.EsitAgirlik" selected="@(Model.Field == FieldOfStudy.EsitAgirlik)">Eşit Ağırlık (EA): AYT Matematik + Edebiyat-Sosyal 1</option>
+                    <option value="@FieldOfStudy.Sozel" selected="@(Model.Field == FieldOfStudy.Sozel)">Sözel (SÖZ): AYT Edebiyat-Sosyal 1 + Sosyal 2</option>
+                    <option value="@FieldOfStudy.Dil" selected="@(Model.Field == FieldOfStudy.Dil)">Yabancı Dil (DİL): AYT puanı hesaplanmaz</option>
+                </select>
+                <div class="form-text">AYT puanı öğrencinin alanına göre hesaplanır. Alan sonradan değişirse puanlar yeni alana göre yeniden hesaplanır.</div>
+            </div>
+        </div>
+
+        <h2>İletişim</h2>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="PhoneNumber" class="form-label"></label>
+                <input asp-for="PhoneNumber" class="form-control" />
+                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ParentName" class="form-label"></label>
+                <input asp-for="ParentName" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ParentPhone" class="form-label"></label>
+                <input asp-for="ParentPhone" class="form-control" />
+                <span asp-validation-for="ParentPhone" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Kaydet</button>
+            <a class="btn btn-light" href="@(isNew ? "/admin/ogrenciler" : $"/admin/ogrenciler/{Model.Id}")">Vazgeç</a>
+        </div>
+    </form>
+
+    @if (!isNew)
+    {
+        <hr class="my-4" />
+        <form method="post" asp-antiforgery="true" action="/admin/ogrenciler/@Model.Id/sil" onsubmit="return confirm('Öğrenci silinsin mi? Deneme sonucu olan öğrenciler silinemez; onların durumunu değiştirin.');">
+            <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-trash"></i> Öğrenciyi sil</button>
+        </form>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+}
