@@ -24,6 +24,13 @@
                 <div>@TempData["SuccessMessage"]</div>
             </div>
         }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger border-0 rounded-4 p-4 mb-4 d-flex align-items-center gap-3" style="background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35) !important;">
+                <i class="bi bi-exclamation-triangle-fill fs-3"></i>
+                <div>@TempData["ErrorMessage"]</div>
+            </div>
+        }
 
         <div class="row g-5">
             <!-- İletişim Bilgileri -->
@@ -79,11 +86,11 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label small fw-semibold text-secondary">Adınız Soyadınız</label>
-                                <input type="text" name="fullName" class="form-control modern-input" placeholder="Örn: Ahmet Yılmaz" required />
+                                <input type="text" name="fullName" maxlength="100" class="form-control modern-input" placeholder="Örn: Ahmet Yılmaz" required />
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-semibold text-secondary">E-Posta Adresiniz</label>
-                                <input type="email" name="email" class="form-control modern-input" placeholder="ornek@eposta.com" required />
+                                <input type="email" name="email" maxlength="256" class="form-control modern-input" placeholder="ornek@eposta.com" required />
                             </div>
                             <div class="col-12">
                                 <label class="form-label small fw-semibold text-secondary">Konu / İlgilendiğiniz Program</label>
@@ -97,7 +104,7 @@
                             </div>
                             <div class="col-12">
                                 <label class="form-label small fw-semibold text-secondary">Mesajınız</label>
-                                <textarea name="message" rows="4" class="form-control modern-input" placeholder="Sorularınızı veya talebinizi buraya yazabilirsiniz..." required></textarea>
+                                <textarea name="message" rows="4" maxlength="4000" class="form-control modern-input" placeholder="Sorularınızı veya talebinizi buraya yazabilirsiniz..." required></textarea>
                             </div>
                             <div class="col-12 mt-4">
                                 <button type="submit" class="btn-brand w-100 justify-content-center py-3">

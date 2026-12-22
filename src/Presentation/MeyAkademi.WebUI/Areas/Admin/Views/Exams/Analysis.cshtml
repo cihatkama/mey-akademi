@@ -1,0 +1,107 @@
+@model ExamAnalysisDto
+@{
+    var exam = Model.Exam;
+    ViewData["Title"] = $"{exam.Name} · Analiz";
+    ViewData["Section"] = "Exams";
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <span class="badge @(exam.Type == ExamType.Tyt ? "text-bg-info" : "text-bg-warning") me-1">@DisplayHelpers.Type(exam.Type)</span>
+        <span class="text-muted">@DisplayHelpers.Date(exam.ExamDate) @(exam.Publisher is null ? "" : "· " + exam.Publisher)</span>
+    </div>
+    <a href="/admin/denemeler/@exam.Id/sonuclar" class="btn btn-sm btn-primary"><i class="bi bi-pencil-square"></i> Sonuç gir</a>
+</div>
+
+@if (Model.ParticipantCount == 0)
+{
+    <div class="admin-card text-center text-muted py-5">Bu denemeye henüz sonuç girilmedi.</div>
+    return;
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="stat-tile"><div class="label">Katılım</div><div class="value">@Model.ParticipantCount</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-tile"><div class="label">Ortalama puan</div><div class="value">@DisplayHelpers.Number(Model.AverageScore)</div><div class="hint">100 üzerinden</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-tile"><div class="label">En yüksek / en düşük</div><div class="value">@DisplayHelpers.Number(Model.HighestScore) <span class="text-muted fs-6">/ @DisplayHelpers.Number(Model.LowestScore)</span></div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-tile"><div class="label">Ortalama net</div><div class="value">@DisplayHelpers.Number(Model.AverageNet)</div><div class="hint">@(exam.Type == ExamType.Tyt ? "120" : "160") soru üzerinden</div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="admin-card h-100">
+            <h2>Test bazında ortalamalar</h2>
+            <partial name="_SubjectBars" model="Model.Subjects" />
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="admin-card h-100">
+            <h2>Puan dağılımı</h2>
+            <canvas id="distributionChart" height="180"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="admin-card h-100">
+            <h2>Şube karşılaştırması</h2>
+            <partial name="_GroupTable" model="Model.Sections" view-data='new ViewDataDictionary(ViewData) { ["GroupTitle"] = "Şube" }' />
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="admin-card h-100">
+            <h2>Alan karşılaştırması</h2>
+            <partial name="_GroupTable" model="Model.Fields" view-data='new ViewDataDictionary(ViewData) { ["GroupTitle"] = "Alan" }' />
+            @if (exam.Type == ExamType.Ayt)
+            {
+                <p class="small text-muted mb-0">DİL alanı ve alanı seçilmemiş öğrenciler için AYT puanı hesaplanmaz.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <h2>Sıralama</h2>
+    <div class="table-responsive">
+        <table class="table table-admin table-hover table-sm">
+            <thead>
+                <tr>
+                    <th>#</th><th>Öğrenci</th><th>Şube</th><th>Alan</th>
+                    @foreach (var s in YksScoring.SubjectsOf(exam.Type))
+                    {
+                        <th class="text-end">@DisplayHelpers.Subject(s)</th>
+                    }
+                    <th class="text-end">Toplam net</th><th class="text-end">Puan</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model.Ranking)
+            {
+                <tr>
+                    <td>@r.Rank</td>
+                    <td><a href="/admin/ogrenciler/@r.StudentId">@r.StudentName</a></td>
+                    <td>@(r.ClassName ?? "-")</td>
+                    <td>@DisplayHelpers.Field(r.Field)</td>
+                    @foreach (var s in r.Subjects)
+                    {
+                        <td class="text-end" title="@s.Correct D / @s.Wrong Y">@DisplayHelpers.Number(s.Net)</td>
+                    }
+                    <td class="text-end fw-semibold">@DisplayHelpers.Number(r.TotalNet)</td>
+                    <td class="text-end"><span class="score-pill @DisplayHelpers.ScoreClass(r.Score)">@DisplayHelpers.Number(r.Score)</span></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
+    <script>
+        new Chart(document.getElementById('distributionChart'), {
+            type: 'bar',
+            data: {
+                labels: [@Html.Raw(string.Join(",", Model.Distribution.Select(b => $"'{b.Label}'")))],
+                datasets: [{ label: 'Öğrenci sayısı', data: [@string.Join(",", Model.Distribution.Select(b => b.Count.ToString(inv)))], backgroundColor: '#6366f1', borderRadius: 6 }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+    </script>
+}

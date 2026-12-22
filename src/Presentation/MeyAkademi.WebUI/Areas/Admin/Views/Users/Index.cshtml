@@ -1,0 +1,65 @@
+@model IReadOnlyList<UserListItem>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    ViewData["Section"] = "Users";
+    var form = (CreateUserViewModel)ViewData["NewUser"]!;
+}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="admin-card">
+            <h2>Panel kullanıcıları</h2>
+            <div class="table-responsive">
+                <table class="table table-admin table-hover">
+                    <thead><tr><th>Ad soyad</th><th>E-posta</th><th>Rol</th><th>Durum</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var u in Model)
+                    {
+                        <tr>
+                            <td>@u.FullName @if (u.IsCurrentUser) { <span class="badge text-bg-light">siz</span> }</td>
+                            <td>@u.Email</td>
+                            <td>@Roles.DisplayName(u.Role)</td>
+                            <td>@if (u.IsLockedOut) { <span class="badge text-bg-danger">Erişim kapalı</span> } else { <span class="badge text-bg-success">Aktif</span> }</td>
+                            <td class="text-end">
+                                @if (!u.IsCurrentUser)
+                                {
+                                    <form method="post" asp-antiforgery="true" action="/admin/kullanicilar/@u.Id/erisim" class="d-inline">
+                                        <button class="btn btn-sm btn-outline-secondary">@(u.IsLockedOut ? "Erişimi aç" : "Erişimi kapat")</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="admin-card">
+            <h2>Yeni kullanıcı</h2>
+            <form method="post" asp-antiforgery="true" action="/admin/kullanicilar">
+                <div class="mb-2">
+                    <label class="form-label" for="FullName">Ad soyad</label>
+                    <input class="form-control" id="FullName" name="FullName" required maxlength="200" value="@form.FullName" />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="Email">E-posta</label>
+                    <input class="form-control" id="Email" name="Email" type="email" required value="@form.Email" />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="Password">Geçici şifre</label>
+                    <input class="form-control" id="Password" name="Password" type="password" required minlength="8" autocomplete="new-password" />
+                    <div class="form-text">Kullanıcı ilk girişten sonra "Şifre değiştir" ile değiştirebilir.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="Role">Rol</label>
+                    <select class="form-select" id="Role" name="Role">
+                        <option value="@Roles.Teacher">Öğretmen</option>
+                        <option value="@Roles.Admin">Yönetici</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary w-100" type="submit">Ekle</button>
+            </form>
+        </div>
+    </div>
+</div>

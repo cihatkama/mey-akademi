@@ -1,0 +1,142 @@
+@model ResultEntryViewModel
+@{
+    var exam = Model.Exam!;
+    ViewData["Title"] = $"{exam.Name} · Sonuç girişi";
+    ViewData["Section"] = "Exams";
+    var subjects = Model.Subjects;
+}
+<div class="admin-card mb-3">
+    <div class="d-flex flex-wrap gap-3 justify-content-between align-items-end">
+        <div>
+            <span class="badge @(exam.Type == ExamType.Tyt ? "text-bg-info" : "text-bg-warning") me-1">@DisplayHelpers.Type(exam.Type)</span>
+            <span class="text-muted">@DisplayHelpers.Date(exam.ExamDate) @(exam.Publisher is null ? "" : "· " + exam.Publisher)</span>
+            <p class="small text-muted mb-0 mt-1">
+                Her test için doğru (D) ve yanlış (Y) sayısını girin; boş bırakılan satırlar kaydedilmez. Net ve puan siz yazarken hesaplanır.
+                @if (exam.Type == ExamType.Ayt)
+                {
+                    <br /><span>AYT puanı alana göre: SAY = Matematik + Fen, EA = Matematik + Edebiyat-Sosyal 1, SÖZ = Edebiyat-Sosyal 1 + Sosyal 2.</span>
+                }
+            </p>
+        </div>
+        <form method="get" class="d-flex gap-2 align-items-end">
+            <div>
+                <label class="form-label small mb-1" for="sinif">Şube</label>
+                <select class="form-select form-select-sm" id="sinif" name="sinif" onchange="this.form.submit()">
+                    <option value="">Tüm şubeler</option>
+                    @foreach (var c in Model.Classes)
+                    {
+                        <option value="@c" selected="@(c == Model.ClassName)">@c</option>
+                    }
+                </select>
+            </div>
+            <a href="/admin/denemeler/@exam.Id/analiz" class="btn btn-sm btn-outline-primary"><i class="bi bi-bar-chart"></i> Analiz</a>
+        </form>
+    </div>
+</div>
+
+<form method="post" asp-antiforgery="true" action="/admin/denemeler/@exam.Id/sonuclar?sinif=@Uri.EscapeDataString(Model.ClassName ?? "")" id="entryForm">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+    <div class="admin-card p-0">
+        <div class="entry-scroll">
+            <table class="table table-sm table-bordered entry-table mb-0">
+                <thead>
+                    <tr>
+                        <th rowspan="2" class="text-start">Öğrenci</th>
+                        @foreach (var s in subjects)
+                        {
+                            <th colspan="3">@DisplayHelpers.Subject(s) <span class="text-muted fw-normal">(@YksScoring.QuestionCount(s))</span></th>
+                        }
+                        <th rowspan="2">Toplam<br />net</th>
+                        <th rowspan="2">Puan</th>
+                        <th rowspan="2"></th>
+                    </tr>
+                    <tr>
+                        @foreach (var s in subjects)
+                        {
+                            <th>D</th><th>Y</th><th>Net</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="@(subjects.Count * 3 + 4)" class="text-muted py-4">Listelenecek aktif öğrenci yok. Önce <a href="/admin/ogrenciler/yeni">öğrenci ekleyin</a>.</td></tr>
+                }
+                @for (var i = 0; i < Model.Rows.Count; i++)
+                {
+                    var row = Model.Rows[i];
+                    var scored = string.Join(",", YksScoring.ScoredSubjects(exam.Type, row.Field));
+                    <tr data-scored="@scored">
+                        <td class="student">
+                            <input type="hidden" name="rows[@i].StudentId" value="@row.StudentId" />
+                            <a href="/admin/ogrenciler/@row.StudentId" class="fw-semibold">@row.StudentName</a>
+                            <div class="small text-muted">@row.StudentNumber · @(row.ClassName ?? "-") · @DisplayHelpers.Field(row.Field)</div>
+                        </td>
+                        @for (var j = 0; j < subjects.Count; j++)
+                        {
+                            var max = YksScoring.QuestionCount(subjects[j]);
+                            <td><input type="number" min="0" max="@max" class="form-control form-control-sm correct" name="rows[@i].Correct[@j]" value="@row.Correct.ElementAtOrDefault(j)" data-subject="@subjects[j]" data-max="@max" aria-label="@DisplayHelpers.Subject(subjects[j]) doğru" /></td>
+                            <td><input type="number" min="0" max="@max" class="form-control form-control-sm wrong" name="rows[@i].Wrong[@j]" value="@row.Wrong.ElementAtOrDefault(j)" aria-label="@DisplayHelpers.Subject(subjects[j]) yanlış" /></td>
+                            <td class="net" data-net-for="@subjects[j]">-</td>
+                        }
+                        <td class="net total-net">-</td>
+                        <td class="net score">-</td>
+                        <td>
+                            @if (row.HasResult)
+                            {
+                                <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Sonucu sil"
+                                        formaction="/admin/denemeler/@exam.Id/sonuclar/@row.StudentId/sil?sinif=@Uri.EscapeDataString(Model.ClassName ?? "")"
+                                        onclick="return confirm('@row.StudentName için sonuç silinsin mi?');"><i class="bi bi-x-circle"></i></button>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @if (Model.Rows.Count > 0)
+    {
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <a href="/admin/denemeler" class="btn btn-light">Vazgeç</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Sonuçları kaydet</button>
+        </div>
+    }
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+            const counts = { @Html.Raw(string.Join(", ", subjects.Select(s => $"'{s}': {YksScoring.QuestionCount(s)}"))) };
+            const fmt = v => (Math.round(v * 100) / 100).toLocaleString('tr-TR');
+
+            function recalc(tr) {
+                const scored = (tr.dataset.scored || '').split(',').filter(Boolean);
+                let total = 0, scoredNet = 0, scoredQuestions = 0, any = false;
+                tr.querySelectorAll('input.correct').forEach(c => {
+                    const w = c.closest('td').nextElementSibling.querySelector('input');
+                    const subject = c.dataset.subject, max = +c.dataset.max;
+                    const cv = c.value === '' ? null : +c.value, wv = w.value === '' ? null : +w.value;
+                    const cell = tr.querySelector(`[data-net-for="${subject}"]`);
+                    const invalid = (cv ?? 0) < 0 || (wv ?? 0) < 0 || (cv ?? 0) + (wv ?? 0) > max;
+                    c.classList.toggle('is-invalid', invalid);
+                    w.classList.toggle('is-invalid', invalid);
+                    if (cv === null && wv === null) { cell.textContent = '-'; return; }
+                    any = true;
+                    const net = (cv ?? 0) - (wv ?? 0) / 4;
+                    cell.textContent = fmt(net);
+                    total += net;
+                    if (scored.includes(subject)) scoredNet += net;
+                });
+                scored.forEach(s => scoredQuestions += counts[s] || 0);
+                tr.querySelector('.total-net').textContent = any ? fmt(total) : '-';
+                tr.querySelector('.score').textContent = !any ? '-' : scoredQuestions === 0 ? 'yok' : fmt(Math.max(0, scoredNet) / scoredQuestions * 100);
+            }
+
+            document.querySelectorAll('#entryForm tbody tr[data-scored]').forEach(tr => {
+                recalc(tr);
+                tr.addEventListener('input', () => recalc(tr));
+            });
+        })();
+    </script>
+}

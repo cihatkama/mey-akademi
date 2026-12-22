@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = "Yetkisiz erişim";
+}
+<div class="@(User.Identity?.IsAuthenticated == true ? "admin-card" : "auth-card") text-center">
+    <i class="bi bi-shield-x display-5 text-danger"></i>
+    <h2 class="h5 mt-3">Bu sayfaya erişim yetkiniz yok</h2>
+    <p class="text-muted">Bu işlem yalnızca yöneticiler tarafından yapılabilir.</p>
+    <a href="/admin" class="btn btn-primary">Panele dön</a>
+</div>

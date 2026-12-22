@@ -1,0 +1,17 @@
+@model IReadOnlyList<SubjectAverageDto>
+@if (Model.Count == 0)
+{
+    <p class="text-muted mb-0">Veri yok.</p>
+}
+@foreach (var s in Model)
+{
+    <div class="mb-3">
+        <div class="d-flex justify-content-between small">
+            <span class="fw-semibold">@s.SubjectName</span>
+            <span><strong>@DisplayHelpers.Number(s.AverageNet)</strong> / @s.QuestionCount net · %@DisplayHelpers.Number(s.SuccessRate)</span>
+        </div>
+        <div class="progress progress-thin" role="progressbar" aria-valuenow="@s.SuccessRate.ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar @DisplayHelpers.ScoreClass(s.SuccessRate)" style="width: @(Math.Clamp(s.SuccessRate, 0, 100).ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div>
+        </div>
+    </div>
+}
