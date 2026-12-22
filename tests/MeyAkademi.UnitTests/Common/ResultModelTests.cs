@@ -1,8 +1,8 @@
 using MeyAkademi.Application.Common.Models;
 
-namespace MeyAkademi.UnitTests.Application.Common.Models;
+namespace MeyAkademi.UnitTests.Common;
 
-public class ResultTests
+public class NonGenericResultTests
 {
     [Fact]
     public void Success_WithoutMessage_IsSuccessfulWithNoMessageAndNoErrors()
@@ -129,5 +129,37 @@ public class GenericResultTests
         var result = Result<string>.Failure("Failed", errors);
 
         Assert.Equal(errors, result.Errors);
+    }
+
+    [Fact]
+    public void NotFound_HasDefaultDataNoErrorsAndNotFoundType()
+    {
+        var result = Result<Course>.NotFound("Course not found");
+
+        Assert.IsType<Result<Course>>(result);
+        Assert.False(result.IsSuccess);
+        Assert.Null(result.Data);
+        Assert.Equal("Course not found", result.Message);
+        Assert.Empty(result.Errors);
+        Assert.Equal(ResultErrorType.NotFound, result.ErrorType);
+    }
+
+    [Fact]
+    public void Conflict_KeepsErrorsAndHasConflictType()
+    {
+        var result = Result<Course>.Conflict("Duplicate", "Title already exists");
+
+        Assert.IsType<Result<Course>>(result);
+        Assert.False(result.IsSuccess);
+        Assert.Null(result.Data);
+        Assert.Equal(new[] { "Title already exists" }, result.Errors);
+        Assert.Equal(ResultErrorType.Conflict, result.ErrorType);
+    }
+
+    [Fact]
+    public void Success_HasNoneErrorType()
+    {
+        Assert.Equal(ResultErrorType.None, Result.Success().ErrorType);
+        Assert.Equal(ResultErrorType.None, Result<int>.Success(1).ErrorType);
     }
 }
