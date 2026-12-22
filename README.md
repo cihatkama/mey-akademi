@@ -147,6 +147,8 @@ Lise son sınıf öğrencilerinin **TYT-AYT formatındaki deneme sınavlarını*
 
 **İlk giriş:** Development ortamında `appsettings.Development.json` içindeki `AdminSeed` hesabı (`admin@meyakademi.local` / `MeyAdmin!2026`) hiç yönetici yoksa otomatik oluşturulur. Canlı ortamda `AdminSeed:Email` ve `AdminSeed:Password` ayarlarını (ör. ortam değişkeni `AdminSeed__Password`) verin ve ilk girişten sonra şifreyi değiştirin.
 
+**Demo verisi:** Development ortamında `DemoData:Enabled` açık olduğundan, veritabanında hiç deneme yoksa ilk açılışta tekrarlanabilir demo verisi üretilir: son 10 eğitim yılı, toplam 2000 öğrenci (her yıl 200 kişilik 12. sınıf, 8 şube; A-C SAY, D-E EA, F-G SÖZ, H DİL) ve her yıl 50 deneme (30 TYT + 20 AYT, Eylül-Mayıs). Önceki yılların öğrencileri mezun, içinde bulunulan yılın öğrencileri aktiftir; henüz tarihi gelmemiş denemelere sonuç girilmez. Yeniden üretmek için veritabanını silin (`dotnet ef database drop`) ve uygulamayı tekrar açın. Kapatmak için `DemoData:Enabled` değerini `false` yapın.
+
 Aynı veriler Web API'de de vardır: `api/mock-exams` (CRUD), `api/mock-exams/{id}/results` (GET/PUT), `api/mock-exams/{id}/analysis`, `api/students/{id}/report`.
 
 ---

@@ -1,11 +1,26 @@
 @model IReadOnlyList<MockExamDto>
 @{
+    var years = (IReadOnlyList<int>)ViewData["Years"]!;
+    var selectedYear = (int)ViewData["SelectedYear"]!;
     ViewData["Title"] = "Deneme sınavları";
     ViewData["Section"] = "Exams";
     var isAdmin = User.IsInRole(Roles.Admin);
 }
 <div class="admin-card">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        @if (years.Count > 0)
+        {
+            <form method="get" class="d-flex align-items-center gap-2">
+                <label class="small text-muted" for="donem">Eğitim yılı</label>
+                <select class="form-select form-select-sm w-auto" id="donem" name="donem" onchange="this.form.submit()">
+                    @foreach (var y in years)
+                    {
+                        <option value="@y" selected="@(y == selectedYear)">@y-@(y + 1)</option>
+                    }
+                </select>
+                <span class="small text-muted">@Model.Count deneme</span>
+            </form>
+        }
         <p class="text-muted small mb-0">TYT ve AYT formatındaki denemeler. Net = Doğru − Yanlış / 4. Puan = puan türündeki toplam net / soru sayısı × 100.</p>
         <a href="/admin/denemeler/yeni" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Yeni deneme</a>
     </div>

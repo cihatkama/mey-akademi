@@ -33,23 +33,29 @@ public sealed class AnalyticsService(IUnitOfWork unitOfWork) : IAnalyticsService
             .OrderByDescending(e => e.ExamDate)
             .Select(e => ToExamDto(e, rankedByExam[e.Id]))
             .ToList();
+        var activeIds = students.Values.Where(s => s.Status == StudentStatus.Active).Select(s => s.Id).ToHashSet();
 
         decimal? LastAverage(ExamType type) => examDtos.FirstOrDefault(e => e.Type == type && e.ResultCount > 0)?.AverageScore;
 
-        // Şube ortalamaları: her öğrencinin tüm deneme puanlarının ortalaması üzerinden.
-        var allRows = rankedByExam.Values.SelectMany(r => r).ToList();
+        // Şube ortalamaları: aktif öğrencilerin tüm deneme sonuçları üzerinden (mezunlar karışmasın diye).
+        var allRows = rankedByExam.Values.SelectMany(r => r).Where(r => activeIds.Contains(r.StudentId)).ToList();
         var sections = GroupAverages(allRows, r => r.ClassName ?? "Şubesiz");
 
         var attention = new List<StudentTrendDto>();
         foreach (var type in new[] { ExamType.Tyt, ExamType.Ayt })
         {
-            var ordered = exams.Where(e => e.Type == type).OrderBy(e => e.ExamDate).ThenBy(e => e.CreatedAtUtc).ToList();
-            foreach (var student in students.Values)
+            // Her öğrencinin bu türdeki puanları, deneme tarihine göre sıralı.
+            var scoresByStudent = exams
+                .Where(e => e.Type == type)
+                .OrderBy(e => e.ExamDate).ThenBy(e => e.CreatedAtUtc)
+                .SelectMany(e => rankedByExam[e.Id])
+                .Where(r => r.Score.HasValue && activeIds.Contains(r.StudentId))
+                .GroupBy(r => r.StudentId)
+                .ToDictionary(g => g.Key, g => g.Select(r => r.Score).ToList());
+
+            foreach (var (studentId, scores) in scoresByStudent)
             {
-                var scores = ordered
-                    .Select(e => rankedByExam[e.Id].FirstOrDefault(r => r.StudentId == student.Id)?.Score)
-                    .Where(s => s.HasValue)
-                    .ToList();
+                var student = students[studentId];
                 if (scores.Count < 2)
                     continue;
 
@@ -65,7 +71,7 @@ public sealed class AnalyticsService(IUnitOfWork unitOfWork) : IAnalyticsService
             results.Count,
             LastAverage(ExamType.Tyt),
             LastAverage(ExamType.Ayt),
-            examDtos.Take(5).ToList(),
+            examDtos.Where(e => e.ResultCount > 0).Take(5).ToList(),
             sections,
             attention.OrderBy(a => a.Change).Take(10).ToList()));
     }
@@ -157,7 +163,8 @@ public sealed class AnalyticsService(IUnitOfWork unitOfWork) : IAnalyticsService
 
     private static IReadOnlyList<SubjectAverageDto> SubjectAverages(IEnumerable<ExamSubject> subjects, IEnumerable<SubjectScoreDto> scores)
     {
-        var bySubject = scores.ToLookup(s => s.Subject);
+        // Çözülmemiş testler (ör. başka alanın AYT testleri) ortalamaya katılmaz.
+        var bySubject = scores.Where(s => s.Answered).ToLookup(s => s.Subject);
         return subjects
             .Where(s => bySubject[s].Any())
             .Select(s =>

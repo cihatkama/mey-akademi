@@ -16,7 +16,7 @@ internal static class ExamResultCalculator
                 var correct = answer?.Correct ?? 0;
                 var wrong = answer?.Wrong ?? 0;
                 return new SubjectScoreDto(subject, YksScoring.SubjectName(subject), YksScoring.QuestionCount(subject),
-                    correct, wrong, YksScoring.Net(correct, wrong));
+                    correct, wrong, YksScoring.Net(correct, wrong), answer is not null);
             })
             .ToList();
 

@@ -11,7 +11,7 @@
             <span class="badge @(exam.Type == ExamType.Tyt ? "text-bg-info" : "text-bg-warning") me-1">@DisplayHelpers.Type(exam.Type)</span>
             <span class="text-muted">@DisplayHelpers.Date(exam.ExamDate) @(exam.Publisher is null ? "" : "· " + exam.Publisher)</span>
             <p class="small text-muted mb-0 mt-1">
-                Her test için doğru (D) ve yanlış (Y) sayısını girin; boş bırakılan satırlar kaydedilmez. Net ve puan siz yazarken hesaplanır.
+                Her test için doğru (D) ve yanlış (Y) sayısını girin; boş bırakılan satırlar kaydedilmez, boş bırakılan testler çözülmemiş sayılır. Net ve puan siz yazarken hesaplanır.
                 @if (exam.Type == ExamType.Ayt)
                 {
                     <br /><span>AYT puanı alana göre: SAY = Matematik + Fen, EA = Matematik + Edebiyat-Sosyal 1, SÖZ = Edebiyat-Sosyal 1 + Sosyal 2.</span>

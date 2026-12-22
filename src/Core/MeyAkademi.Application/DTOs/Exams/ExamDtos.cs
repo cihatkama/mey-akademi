@@ -35,7 +35,9 @@ public sealed record SubjectScoreDto(
     int QuestionCount,
     int Correct,
     int Wrong,
-    decimal Net);
+    decimal Net,
+    /// <summary>Öğrenci bu testi çözdü mü (ör. AYT'de yalnızca alan testleri çözülür).</summary>
+    bool Answered = true);
 
 public sealed record ExamResultDto(
     Guid Id,
