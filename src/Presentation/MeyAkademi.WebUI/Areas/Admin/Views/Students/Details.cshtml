@@ -78,7 +78,7 @@
                         <td class="text-nowrap">@DisplayHelpers.Date(h.ExamDate)</td>
                         <td><a href="/admin/denemeler/@h.MockExamId/analiz">@h.ExamName</a></td>
                         <td>@DisplayHelpers.Type(h.Type)</td>
-                        <td class="small">@string.Join(" · ", h.Subjects.Select(x => $"{x.SubjectName}: {DisplayHelpers.Number(x.Net)}"))</td>
+                        <td class="small">@string.Join(" · ", h.Subjects.Where(x => x.Answered).Select(x => $"{x.SubjectName}: {DisplayHelpers.Number(x.Net)}"))</td>
                         <td class="text-end fw-semibold">@DisplayHelpers.Number(h.TotalNet)</td>
                         <td class="text-end"><span class="score-pill @DisplayHelpers.ScoreClass(h.Score)">@DisplayHelpers.Number(h.Score)</span></td>
                         <td class="text-end">@DisplayHelpers.Number(h.ExamAverageScore)</td>
@@ -93,7 +93,8 @@
     @section Scripts {
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
         <script>
-            const labels = [@Html.Raw(string.Join(",", Model.History.Select(h => System.Text.Json.JsonSerializer.Serialize(h.ExamDate.ToString("dd.MM.yyyy") + " " + h.ExamName))))];
+            const names = [@Html.Raw(string.Join(",", Model.History.Select(h => System.Text.Json.JsonSerializer.Serialize(DisplayHelpers.Date(h.ExamDate) + " · " + h.ExamName))))];
+            const labels = [@Html.Raw(string.Join(",", Model.History.Select(h => System.Text.Json.JsonSerializer.Serialize(h.ExamDate.ToString("dd.MM.yy") + " " + DisplayHelpers.Type(h.Type)))))];
             new Chart(document.getElementById('progressChart'), {
                 type: 'line',
                 data: {
@@ -104,7 +105,11 @@
                         { label: 'Deneme ortalaması', data: [@Html.Raw(string.Join(",", Model.History.Select(h => Js(h.ExamAverageScore))))], borderColor: '#9ca3af', borderDash: [6, 4], pointRadius: 2, spanGaps: true }
                     ]
                 },
-                options: { scales: { y: { min: 0, max: 100 } }, interaction: { mode: 'index', intersect: false } }
+                options: {
+                    scales: { y: { min: 0, max: 100 }, x: { ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } } },
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: { tooltip: { callbacks: { title: items => names[items[0].dataIndex] } } }
+                }
             });
         </script>
     }

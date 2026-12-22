@@ -81,7 +81,7 @@
                     <td>@DisplayHelpers.Field(r.Field)</td>
                     @foreach (var s in r.Subjects)
                     {
-                        <td class="text-end" title="@s.Correct D / @s.Wrong Y">@DisplayHelpers.Number(s.Net)</td>
+                        <td class="text-end" title="@(s.Answered ? $"{s.Correct} D / {s.Wrong} Y" : "Çözülmedi")">@(s.Answered ? DisplayHelpers.Number(s.Net) : "-")</td>
                     }
                     <td class="text-end fw-semibold">@DisplayHelpers.Number(r.TotalNet)</td>
                     <td class="text-end"><span class="score-pill @DisplayHelpers.ScoreClass(r.Score)">@DisplayHelpers.Number(r.Score)</span></td>

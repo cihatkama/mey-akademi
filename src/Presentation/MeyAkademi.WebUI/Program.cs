@@ -2,6 +2,7 @@ using MeyAkademi.Application;
 using MeyAkademi.Persistence;
 using MeyAkademi.Persistence.Contexts;
 using MeyAkademi.Persistence.Identity;
+using MeyAkademi.Persistence.Seeds;
 using MeyAkademi.WebUI.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -43,7 +44,21 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
-    scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.Migrate();
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.Migrate();
+
+    // Demo verisi: DemoData:Enabled açıksa ve hiç deneme yoksa bir kez üretilir.
+    var demoOptions = builder.Configuration.GetSection(DemoDataOptions.SectionName).Get<DemoDataOptions>() ?? new DemoDataOptions();
+    if (demoOptions.Enabled)
+    {
+        var logger = app.Logger;
+        logger.LogInformation("Demo verisi kontrol ediliyor...");
+        var summary = await new DemoDataSeeder(db, demoOptions).SeedAsync(DateOnly.FromDateTime(DateTime.Today));
+        if (summary.Skipped)
+            logger.LogInformation("Veritabanında deneme olduğu için demo verisi üretilmedi.");
+        else
+            logger.LogInformation("Demo verisi üretildi: {Students} öğrenci, {Exams} deneme, {Results} sonuç.", summary.Students, summary.Exams, summary.Results);
+    }
 }
 
 // Rolleri ve (yapılandırılmışsa) ilk yönetici hesabını oluştur.

@@ -12,8 +12,23 @@ namespace MeyAkademi.WebUI.Areas.Admin.Controllers;
 public class ExamsController(IMockExamService exams, IStudentService students, IAnalyticsService analytics) : AdminControllerBase
 {
     [HttpGet("/admin/denemeler")]
-    public async Task<IActionResult> Index(CancellationToken cancellationToken) =>
-        View((await exams.GetAllAsync(cancellationToken)).Data ?? []);
+    public async Task<IActionResult> Index(int? donem, CancellationToken cancellationToken)
+    {
+        var all = (await exams.GetAllAsync(cancellationToken)).Data ?? [];
+        var years = all.Select(e => SchoolYear(e.ExamDate)).Distinct().OrderDescending().ToList();
+
+        // Varsayılan: sonuç girilmiş en son eğitim yılı (yoksa en son yıl).
+        var selected = donem
+            ?? all.Where(e => e.ResultCount > 0).Select(e => (int?)SchoolYear(e.ExamDate)).Max()
+            ?? years.FirstOrDefault();
+
+        ViewData["Years"] = years;
+        ViewData["SelectedYear"] = selected;
+        return View(all.Where(e => years.Count == 0 || SchoolYear(e.ExamDate) == selected).ToList());
+    }
+
+    /// <summary>Eğitim yılının başladığı yıl (Eylül-Ağustos).</summary>
+    internal static int SchoolYear(DateOnly date) => date.Month >= 9 ? date.Year : date.Year - 1;
 
     [HttpGet("/admin/denemeler/yeni")]
     public IActionResult Create() =>
@@ -101,12 +116,12 @@ public class ExamsController(IMockExamService exams, IStudentService students, I
             .Select(r => new SaveExamResultRequest
             {
                 StudentId = r.StudentId,
-                Subjects = subjects.Select((subject, i) => new SubjectAnswerRequest
-                {
-                    Subject = subject,
-                    Correct = r.Correct.ElementAtOrDefault(i) ?? 0,
-                    Wrong = r.Wrong.ElementAtOrDefault(i) ?? 0
-                }).ToList()
+                // Boş bırakılan testler (ör. öğrencinin alanı dışındaki AYT testleri) çözülmemiş sayılır.
+                Subjects = subjects
+                    .Select((subject, i) => (subject, correct: r.Correct.ElementAtOrDefault(i), wrong: r.Wrong.ElementAtOrDefault(i)))
+                    .Where(x => x.correct is not null || x.wrong is not null)
+                    .Select(x => new SubjectAnswerRequest { Subject = x.subject, Correct = x.correct ?? 0, Wrong = x.wrong ?? 0 })
+                    .ToList()
             })
             .ToList();
 
@@ -153,6 +168,9 @@ public class ExamsController(IMockExamService exams, IStudentService students, I
         return result.IsSuccess ? View(result.Data) : NotFoundPage(result.Message!);
     }
 
+    private static SubjectScoreDto? Answer(ExamResultDto? result, ExamSubject subject) =>
+        result?.Subjects.FirstOrDefault(x => x.Subject == subject && x.Answered);
+
     private async Task<ResultEntryViewModel?> BuildEntryModel(Guid id, string? className, CancellationToken cancellationToken)
     {
         var exam = await exams.GetByIdAsync(id, cancellationToken);
@@ -180,8 +198,8 @@ public class ExamsController(IMockExamService exams, IStudentService students, I
                     ClassName = s.ClassName,
                     Field = s.Field,
                     HasResult = result is not null,
-                    Correct = subjects.Select(sub => result?.Subjects.First(x => x.Subject == sub).Correct).ToList(),
-                    Wrong = subjects.Select(sub => result?.Subjects.First(x => x.Subject == sub).Wrong).ToList()
+                    Correct = subjects.Select(sub => Answer(result, sub)?.Correct).ToList(),
+                    Wrong = subjects.Select(sub => Answer(result, sub)?.Wrong).ToList()
                 };
             })
             .ToList();
